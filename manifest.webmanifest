@@ -1,0 +1,35 @@
+{
+  "id": "/kubb-drinking-war/",
+  "name": "Kubb Drinking War",
+  "short_name": "Kubb War",
+  "description": "Kubb drinking game tracker with roles, streaks, combos and drinking pools.",
+  "start_url": "/kubb-drinking-war/",
+  "scope": "/kubb-drinking-war/",
+  "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/kubb-drinking-war/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/kubb-drinking-war/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/kubb-drinking-war/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

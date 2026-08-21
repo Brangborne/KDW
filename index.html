@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kubb Drinking War</title>
+<style>
+:root{--bg:#0f172a;--panel:#111827;--line:#334155;--text:#f8fafc;--muted:#94a3b8;--yellow:#facc15;--blue:#38bdf8;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0f172a;color:var(--text)}
+button,select,input{font:inherit}.wrap{max-width:1180px;margin:auto;padding:18px}.grid{display:grid;gap:12px}.scoregrid{grid-template-columns:1fr 1fr}
+.card{background:#111827;border:1px solid var(--line);border-radius:18px;padding:14px}.teamA{border-top:4px solid var(--blue);grid-column:1}.teamB{border-top:4px solid var(--red);grid-column:2}.center{border-top:4px solid var(--yellow);grid-column:1 / -1;grid-row:2}
+h1{margin:0 0 4px}.small,.label{font-size:12px;color:var(--muted)}.teamtitle{font-weight:800;font-size:18px;display:flex;justify-content:space-between}
+.pool{font-size:44px;font-weight:900;margin:8px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stat{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat b{display:block;font-size:18px}.current{text-align:center}.player{font-size:28px;font-weight:900}.role{font-size:18px;color:var(--yellow)}
+.pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}.pill{background:#0b1220;border:1px solid var(--line);padding:7px 10px;border-radius:999px}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.control label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+select,input{width:100%;background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px}
+.actionbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:12px}button{border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:pointer}
+.primary{background:var(--yellow);color:#221b00}.secondary{background:#334155;color:white}.danger{background:#7f1d1d;color:white}
+.notice{margin:12px 0;padding:10px 12px;border-radius:12px;background:#1e293b;border:1px solid #475569}
+.tablewrap{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;min-width:900px;background:#0b1220}
+th,td{padding:9px 8px;border-bottom:1px solid #1e293b;text-align:left;font-size:13px}th{position:sticky;top:0;background:#1f2937}
+.badge{display:inline-block;padding:3px 7px;border-radius:999px;font-size:11px;font-weight:700}.hit{background:#14532d}.miss{background:#7f1d1d}.lockb{background:#1e3a8a}.pushb{background:#7c2d12}
+.setupgrid,.players{display:grid;grid-template-columns:1fr 1fr;gap:8px}details summary{cursor:pointer;font-weight:800}.toast{position:fixed;right:18px;bottom:18px;background:#020617;border:1px solid #475569;border-radius:12px;padding:10px 14px;display:none}
+@media(max-width:850px){.scoregrid,.setupgrid{grid-template-columns:1fr}.teamA,.teamB,.center{grid-column:1;grid-row:auto}.controls{grid-template-columns:1fr 1fr}.actionbar{grid-template-columns:1fr}}
+
+.turn-break{
+  display:none;
+  margin:12px 0;
+  padding:18px;
+  text-align:center;
+  border:3px solid var(--yellow);
+  background:#211d08;
+  border-radius:18px;
+  box-shadow:0 10px 30px #0008;
+}
+.turn-break.show{display:block}
+.turn-break h2{margin:3px 0 8px;font-size:24px}
+.turn-break .break-pools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.turn-break .break-pool{background:#0b1220;border:1px solid #665c12;border-radius:14px;padding:12px}
+.turn-break .break-pool b{display:block;font-size:32px;margin-top:4px}
+.turn-break button{width:100%;font-size:18px;padding:17px}
+.scoring-card.paused{display:none}
+@media(max-width:850px){
+  .turn-break.show{
+    position:sticky;
+    top:8px;
+    z-index:20;
+  }
+  .turn-break h2{font-size:22px}
+}
+
+
+.app-logo-wrap{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  margin:0 auto 10px;
+}
+.app-logo{
+  display:block;
+  width:min(100%, 430px);
+  height:auto;
+  max-height:300px;
+  object-fit:contain;
+}
+@media(max-width:600px){
+  .app-logo{
+    width:min(94vw, 390px);
+    max-height:270px;
+  }
+}
+
+</style>
+
+<link rel="manifest" href="/kubb-drinking-war/manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kubb Drinking War">
+<link rel="icon" type="image/png" sizes="192x192" href="/kubb-drinking-war/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/kubb-drinking-war/icons/icon-192.png">
+</head>
+<body>
+<div class="wrap">
+<div class="row" style="justify-content:space-between"><div><div class="app-logo-wrap">
+  <img class="app-logo" src="./assets/kubb-drinking-war-logo.png" alt="Kubb Drinking War">
+</div></div><button class="secondary" id="setupBtn">Setup</button></div>
+
+<section class="grid scoregrid" style="margin-top:14px">
+<div class="card teamA"><div class="teamtitle"><span id="teamAName">Team A</span><span>🔵</span></div><div class="label">Current round pool</div><div class="pool" id="poolA">0</div>
+<div class="row"><div class="stat"><span class="label">Drinks taken</span><b id="drankA">0</b></div><div class="stat"><span class="label">Tokens</span><b id="tokensA">5</b></div></div>
+<hr><div class="row"><select id="poolActionA"><option>None</option><option>Protect</option><option>Switch Roles</option></select><button class="secondary" onclick="applyPoolAction('A')">Apply</button></div></div>
+
+<div class="card teamB"><div class="teamtitle"><span id="teamBName">Team B</span><span>🔴</span></div><div class="label">Current round pool</div><div class="pool" id="poolB">0</div>
+<div class="row"><div class="stat"><span class="label">Drinks taken</span><b id="drankB">0</b></div><div class="stat"><span class="label">Tokens</span><b id="tokensB">5</b></div></div>
+<hr><div class="row"><select id="poolActionB"><option>None</option><option>Protect</option><option>Switch Roles</option></select><button class="secondary" onclick="applyPoolAction('B')">Apply</button></div></div>
+<div class="card center current"><div class="label">Current throw</div><div class="player" id="currentPlayer">A1</div><div class="role" id="currentRole">Sniper</div>
+<div class="pills"><div class="pill">Round <b id="roundNo">1</b>/20</div><div class="pill"><b id="currentTeam">Team A</b></div><div class="pill">Streak <b id="currentStreak">0</b></div></div></div>
+
+</section>
+
+
+
+<div class="turn-break" id="turnBreak">
+  <div class="label">TEAM TURN COMPLETE</div>
+  <h2 id="breakTitle">Drink the pools</h2>
+  <div class="small">The next team cannot start until you press the button.</div>
+  <div class="break-pools">
+    <div class="break-pool"><span id="breakAName">Team A</span><b id="breakAPool">0</b></div>
+    <div class="break-pool"><span id="breakBName">Team B</span><b id="breakBPool">0</b></div>
+  </div>
+  <button class="primary" id="emptyPoolsBtn">🍺 EMPTY POOLS & CONTINUE</button>
+</div>
+
+
+<section class="card scoring-card" id="scoringCard">
+<div class="controls">
+<div class="control"><label>RESULT</label><select id="result"><option value="">Choose…</option><option>Miss</option><option>1 kubb</option><option>2 kubbs</option><option>3 kubbs</option><option>Last field kubb</option></select></div>
+<div class="control"><label id="specialLabel">SPECIAL</label><select id="special"></select></div>
+<div class="control"><label>KING</label><select id="king"><option>No</option><option>Safe - Hit</option><option>Safe - Miss</option><option>Risky - Hit</option><option>Risky - Miss</option><option>All-In - Hit</option><option>All-In - Miss</option></select></div>
+<div class="control"><label>PREVIEW</label><div class="stat"><b id="preview">—</b><span class="small" id="previewTarget"></span></div></div>
+</div>
+<div class="actionbar"><button class="primary" id="addBtn">ADD THROW</button><button class="secondary" id="undoBtn">UNDO</button><button class="danger" id="newBtn">NEW GAME</button></div>
+</section>
+
+<section class="card" style="margin-top:12px"><div class="teamtitle"><span>Turn history</span><span class="small">combo bonuses update retroactively</span></div>
+<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>#</th><th>Rnd</th><th>Team</th><th>Player</th><th>Role</th><th>Result</th><th>Special</th><th>Streak</th><th>Base</th><th>Role</th><th>Combo</th><th>Final</th><th>Target</th></tr></thead><tbody id="history"></tbody></table></div></section>
+
+
+</div>
+
+<div style="text-align:center;color:#94a3b8;font-size:11px;margin:14px 0 4px">
+  Build v1337 - Sukkelpop edition
+</div>
+
+<div class="toast" id="toast"></div>
+
+<dialog id="setupDialog" style="background:#111827;color:white;border:1px solid #475569;border-radius:18px;max-width:760px;width:94%">
+<form method="dialog"><h2>Game setup</h2>
+<div class="setupgrid"><div><label class="label">Team A name</label><input id="setupAName"><label class="label">Players</label><select id="setupACount"><option>2</option><option>3</option><option>4</option><option selected>5</option></select></div>
+<div><label class="label">Team B name</label><input id="setupBName"><label class="label">Players</label><select id="setupBCount"><option>2</option><option>3</option><option>4</option><option selected>5</option></select></div></div>
+<div style="margin:12px 0;padding:10px;border:1px solid #334155;border-radius:12px;background:#0b1220">
+      <div class="label">ROLES BY TEAM SIZE</div>
+      <div style="font-size:13px;line-height:1.6;margin-top:5px">
+        2 players: Captain → Closer<br>
+        3 players: Destroyer → Captain → Closer<br>
+        4 players: Sniper → Destroyer → Captain → Closer<br>
+        5 players: Sniper → Destroyer → Gambler → Captain → Closer
+      </div>
+    </div>
+    <h3>Player names</h3><div class="players" id="playerInputs"></div>
+<div class="actionbar" style="grid-template-columns:2fr 1fr"><button class="primary" type="button" id="saveSetup">SAVE SETUP</button><button class="secondary" value="cancel">CANCEL</button></div>
+</form></dialog>
+
+<script>
+const ROLE_MAP={
+  2:["Captain","Closer"],
+  3:["Destroyer","Captain","Closer"],
+  4:["Sniper","Destroyer","Captain","Closer"],
+  5:["Sniper","Destroyer","Gambler","Captain","Closer"]
+};
+const MAX_ROUNDS=20;
+const $=id=>document.getElementById(id);
+
+function defaultState(){
+  return {
+    teamA:{name:"Team A",players:["A1","A2","A3","A4","A5"],tokens:5},
+    teamB:{name:"Team B",players:["B1","B2","B3","B4","B5"],tokens:5},
+    throws:[],
+    poolResetIndex:0,
+    awaitingTurnReset:false,
+    breakTeam:null,
+    lastDrankA:0,
+    lastDrankB:0,
+    poolAdjustA:0,
+    poolAdjustB:0
+  };
+}
+function load(){
+  try{
+    const saved=JSON.parse(localStorage.getItem("kubbWarV2")||"{}");
+    return Object.assign(defaultState(),saved);
+  }catch(e){return defaultState()}
+}
+let state=load();
+if(state.throws.length===0 && state.teamA.tokens===3 && state.teamB.tokens===3){
+  state.teamA.tokens=5;
+  state.teamB.tokens=5;
+  save();
+}
+function save(){localStorage.setItem("kubbWarV2",JSON.stringify(state))}
+function team(k){return k==="A"?state.teamA:state.teamB}
+function name(k){return team(k).name}
+function total(){return state.teamA.players.length+state.teamB.players.length}
+function round(){
+  return Math.min(MAX_ROUNDS,Math.floor(state.throws.length/total())+1);
+}
+function pos(){return state.throws.length%total()}
+function cteam(){return pos()<state.teamA.players.length?"A":"B"}
+function tpos(){return cteam()==="A"?pos():pos()-state.teamA.players.length}
+function role(){
+  const n=team(cteam()).players.length;
+  return (ROLE_MAP[n]||ROLE_MAP[5])[tpos()];
+}
+function player(){
+  const arr=team(cteam()).players;
+  return arr[(tpos()+round()-1)%arr.length];
+}
+function last(k){
+  // Current team's previous throw in the same round.
+  const r=round();
+  for(let i=state.throws.length-1;i>=0;i--){
+    if(state.throws[i].team===k && state.throws[i].round===r)return state.throws[i];
+  }
+  return null;
+}
+function streak(){
+  const x=last(cteam());
+  return x?x.streak:0;
+}
+function base(result,king){
+  if(king!=="No"){
+    return {"Safe - Hit":8,"Safe - Miss":5,"Risky - Hit":15,"Risky - Miss":10,"All-In - Hit":25,"All-In - Miss":10}[king]||0;
+  }
+  return {"Miss":3,"1 kubb":2,"2 kubbs":5,"3 kubbs":8,"Last field kubb":8}[result]||0;
+}
+function roleBonus(ro,result,special){
+  if(ro==="Sniper")return 2;
+  if(ro==="Destroyer")return result==="2 kubbs"?3:(result==="3 kubbs"||result==="Last field kubb"?5:0);
+  if(ro==="Captain")return 0;
+  if(ro==="Closer")return result==="Miss"?0:3;
+  return 0;
+}
+function comboBonus(s){return s<2?0:s===2?2:s===3?5:s===4?8:12}
+function target(teamKey,result,king){
+  const miss=result==="Miss"||["Safe - Miss","Risky - Miss","All-In - Miss"].includes(king);
+  return miss?teamKey:(teamKey==="A"?"B":"A");
+}
+function pool(k){
+  const scored=state.throws
+    .slice(state.poolResetIndex||0)
+    .filter(x=>x.target===k)
+    .reduce((sum,x)=>sum+x.final,0);
+  return Math.max(0,scored+(k==="A"?state.poolAdjustA:state.poolAdjustB));
+}
+function specials(){
+  const ro=role();
+  let opts=["None"];
+
+  if(ro==="Captain"){
+    opts=["None","NONE SHALL PASS!","I COMMAND THEE!"];
+    $("specialLabel").textContent="CAPTAIN COMMAND";
+  } else if(ro==="Gambler"){
+    opts=["None","Double or Nothing"];
+    $("specialLabel").textContent="GAMBLER SPECIAL";
+  } else {
+    $("specialLabel").textContent="SPECIAL";
+  }
+
+  const old=$("special").value;
+  $("special").innerHTML=opts.map(x=>`<option>${x}</option>`).join("");
+  $("special").value=opts.includes(old)?old:"None";
+
+  // Sniper, Destroyer and Closer have no special action to choose.
+  $("special").disabled=!(ro==="Captain"||ro==="Gambler");
+}
+function recalc(){
+  const groups={};
+
+  // First pass: streaks, base and role bonuses.
+  state.throws.forEach(x=>{
+    const key=`${x.round}-${x.team}`;
+    if(!groups[key])groups[key]=[];
+    const seq=groups[key], prev=seq.at(-1);
+    const lockedCloser=x.role==="Closer" && prev && prev.role==="Captain" &&
+      prev.special==="NONE SHALL PASS!" && prev.result!=="Miss";
+
+    x.streak=lockedCloser
+      ? prev.streak
+      : (x.result==="Miss"?0:Math.min(5,(prev?prev.streak:0)+1));
+    x.base=base(x.result,x.king);
+    x.roleBonus=roleBonus(x.role,x.result,x.special);
+    const strikeCloser=x.role==="Closer" && x.result!=="Miss" && prev &&
+      prev.role==="Captain" && prev.special==="I COMMAND THEE!" && prev.result!=="Miss";
+    if(strikeCloser)x.roleBonus+=5;
+    x.comboBonus=lockedCloser?0:comboBonus(x.streak);
+    seq.push(x);
+  });
+
+  // A normal miss wipes combo bonuses already earned in that current streak.
+  Object.values(groups).forEach(seq=>{
+    let streakStart=0;
+    for(let i=0;i<seq.length;i++){
+      const x=seq[i], prev=seq[i-1];
+      const protectedCloserMiss=x.role==="Closer" && prev && prev.role==="Captain" &&
+        prev.special==="NONE SHALL PASS!" && prev.result!=="Miss";
+      if(x.result==="Miss" && !protectedCloserMiss){
+        for(let j=streakStart;j<=i;j++)seq[j].comboBonus=0;
+        streakStart=i+1;
+      }
+    }
+  });
+
+  // Final drinks and destinations.
+  state.throws.forEach(x=>{
+    const seq=groups[`${x.round}-${x.team}`];
+    const allSuccess=x.role==="Closer" && x.result!=="Miss" &&
+      seq.length===team(x.team).players.length && seq.every(y=>y.result!=="Miss");
+    x.final=x.base+x.roleBonus+x.comboBonus+(allSuccess?10:0);
+    if(["Double Down","Double or Nothing"].includes(x.special))x.final*=2;
+    x.target=target(x.team,x.result,x.king);
+  });
+}
+function preview(){
+  const result=$("result").value;
+  if(!result){$("preview").textContent="—";$("previewTarget").textContent="";return}
+  const t=cteam(), ro=role(), sp=$("special").value, king=$("king").value, prev=last(t);
+  const locked=ro==="Closer" && prev && prev.role==="Captain" &&
+    prev.special==="NONE SHALL PASS!" && prev.result!=="Miss";
+  const s=locked?prev.streak:(result==="Miss"?0:Math.min(5,(prev?prev.streak:0)+1));
+  let rb=roleBonus(ro,result,sp);
+  const strikeCloser=ro==="Closer" && result!=="Miss" && prev &&
+    prev.role==="Captain" && prev.special==="I COMMAND THEE!" && prev.result!=="Miss";
+  if(strikeCloser)rb+=5;
+  let final=base(result,king)+rb+(locked?0:comboBonus(s));
+  if(sp==="Double or Nothing")final*=2;
+  $("preview").textContent=final;
+  $("previewTarget").textContent=" → "+name(target(t,result,king));
+}
+function add(){
+  if(state.awaitingTurnReset)return toast("Empty the pools before continuing");
+  if(state.throws.length>=MAX_ROUNDS*total())return toast("20 rounds complete");
+
+  const result=$("result").value;
+  if(!result)return toast("Choose a result");
+
+  const t=cteam(), ro=role(), sp0=$("special").value, king=$("king").value;
+  let sp=sp0;
+  if(ro==="Captain" && result==="Miss")sp="None";
+  if(ro!=="Captain" && sp==="Double or Nothing" && pool(t)>=15)
+    return toast("Bottle Neck: no Double Down at 15+");
+
+  state.throws.push({round:round(),team:t,player:player(),role:ro,result,special:sp,king});
+  recalc();
+
+  // IMPORTANT: stop after EVERY team's Closer.
+  if(ro==="Closer"){
+    state.awaitingTurnReset=true;
+    state.breakTeam=t;
+  }
+
+  $("result").value="";
+  $("king").value="No";
+  save();
+  render();
+
+  if(state.awaitingTurnReset)toast(`${name(t)} finished — drink the pools`);
+}
+function emptyPools(){
+  if(!state.awaitingTurnReset)return;
+
+  // Record what was drunk, then make this point the new zero.
+  state.lastDrankA=pool("A");
+  state.lastDrankB=pool("B");
+  state.poolResetIndex=state.throws.length;
+  state.poolAdjustA=0;
+  state.poolAdjustB=0;
+  state.awaitingTurnReset=false;
+  state.breakTeam=null;
+
+  save();
+  render();
+  toast("Pools emptied — continue!");
+}
+function undo(){
+  if(!state.throws.length)return;
+  state.throws.pop();
+  state.awaitingTurnReset=false;
+  state.breakTeam=null;
+  if(state.poolResetIndex>state.throws.length)state.poolResetIndex=state.throws.length;
+  recalc();
+  save();
+  render();
+}
+function newGame(){
+  if(!confirm("Start a new game?"))return;
+  const a=state.teamA,b=state.teamB;
+  state=defaultState();
+  state.teamA=a; state.teamB=b;
+  save(); render();
+}
+function applyPoolAction(k){
+  if(state.awaitingTurnReset)return toast("Empty the pools first");
+
+  const select=$(k==="A"?"poolActionA":"poolActionB");
+  const action=select.value;
+
+  if(action==="None")return;
+  if(team(k).tokens<=0)return toast("No tokens left");
+
+  team(k).tokens--;
+
+  if(action==="Protect"){
+    if(k==="A")state.poolAdjustA-=5;
+    else state.poolAdjustB-=5;
+    toast(`${name(k)} used Protect — 1 token spent`);
+  } else if(action==="Switch Roles"){
+    // The players decide and perform the switch themselves.
+    // The tracker only spends the token.
+    toast(`${name(k)} used Switch Roles — 1 token spent`);
+  }
+
+  select.value="None";
+  save();
+  render();
+}
+function renderHistory(){
+  const tb=$("history");tb.innerHTML="";
+  [...state.throws].reverse().forEach((x,i)=>{
+    const tr=document.createElement("tr");
+    const sp=x.special==="NONE SHALL PASS!"
+      ?'<span class="badge lockb">LOCK</span>'
+      :x.special==="I COMMAND THEE!"
+      ?'<span class="badge pushb">PUSH</span>'
+      :x.special;
+    tr.innerHTML=`<td>${state.throws.length-i}</td><td>${x.round}</td><td>${name(x.team)}</td><td>${x.player}</td><td>${x.role}</td>
+      <td><span class="badge ${x.result==="Miss"?"miss":"hit"}">${x.result}</span></td><td>${sp}</td>
+      <td>${x.streak}</td><td>${x.base}</td><td>${x.roleBonus}</td><td>${x.comboBonus}</td><td><b>${x.final}</b></td><td>${name(x.target)}</td>`;
+    tb.appendChild(tr);
+  });
+}
+function render(){
+  recalc();
+
+  $("teamAName").textContent=state.teamA.name;
+  $("teamBName").textContent=state.teamB.name;
+  $("poolA").textContent=pool("A");
+  $("poolB").textContent=pool("B");
+  $("drankA").textContent=state.lastDrankA||0;
+  $("drankB").textContent=state.lastDrankB||0;
+  $("tokensA").textContent=state.teamA.tokens;
+  $("tokensB").textContent=state.teamB.tokens;
+
+  $("roundNo").textContent=round();
+  $("currentTeam").textContent=name(cteam());
+  $("currentPlayer").textContent=player();
+  $("currentRole").textContent=role();
+  $("currentStreak").textContent=streak();
+
+  specials();
+  preview();
+
+  // Big mobile-friendly intermission after either Closer.
+  $("turnBreak").classList.toggle("show",!!state.awaitingTurnReset);
+  $("scoringCard").classList.toggle("paused",!!state.awaitingTurnReset);
+  $("breakAName").textContent=state.teamA.name;
+  $("breakBName").textContent=state.teamB.name;
+  $("breakAPool").textContent=pool("A");
+  $("breakBPool").textContent=pool("B");
+  if(state.breakTeam){
+    $("breakTitle").textContent=`${name(state.breakTeam)} finished — drink the pools`;
+  }
+
+  $("addBtn").disabled=state.awaitingTurnReset || state.throws.length>=MAX_ROUNDS*total();
+  renderHistory();
+  save();
+}
+function toast(msg){
+  const t=$("toast");t.textContent=msg;t.style.display="block";
+  setTimeout(()=>t.style.display="none",2200);
+}
+function updatePlayerInputs(){
+  const na=+$("setupACount").value;
+  const nb=+$("setupBCount").value;
+  document.querySelectorAll(".setup-a").forEach(el=>{
+    el.style.display=(+el.dataset.index<na)?"block":"none";
+  });
+  document.querySelectorAll(".setup-b").forEach(el=>{
+    el.style.display=(+el.dataset.index<nb)?"block":"none";
+  });
+}
+function setup(){
+  $("setupAName").value=state.teamA.name;
+  $("setupBName").value=state.teamB.name;
+  $("setupACount").value=state.teamA.players.length;
+  $("setupBCount").value=state.teamB.players.length;
+  const w=$("playerInputs");w.innerHTML="";
+  for(let i=0;i<5;i++){
+    w.innerHTML+=`
+      <div class="setup-a" data-index="${i}">
+        <label class="label">Team A player ${i+1}</label>
+        <input id="ap${i}" value="${state.teamA.players[i]||""}" placeholder="A${i+1}">
+      </div>
+      <div class="setup-b" data-index="${i}">
+        <label class="label">Team B player ${i+1}</label>
+        <input id="bp${i}" value="${state.teamB.players[i]||""}" placeholder="B${i+1}">
+      </div>`;
+  }
+  updatePlayerInputs();
+  $("setupDialog").showModal();
+}
+
+$("setupBtn").onclick=setup;
+$("setupACount").onchange=updatePlayerInputs;
+$("setupBCount").onchange=updatePlayerInputs;
+$("saveSetup").onclick=()=>{
+  const na=+$("setupACount").value,nb=+$("setupBCount").value;
+  state.teamA.name=$("setupAName").value||"Team A";
+  state.teamB.name=$("setupBName").value||"Team B";
+  state.teamA.players=Array.from({length:na},(_,i)=>($(`ap${i}`).value||`A${i+1}`).trim());
+  state.teamB.players=Array.from({length:nb},(_,i)=>($(`bp${i}`).value||`B${i+1}`).trim());
+  state.throws=[];
+  state.teamA.tokens=state.teamB.tokens=5;
+  state.poolResetIndex=0;
+  state.awaitingTurnReset=false;
+  state.breakTeam=null;
+  state.lastDrankA=state.lastDrankB=0;
+  state.poolAdjustA=state.poolAdjustB=0;
+  $("setupDialog").close();
+  save(); render();
+};
+$("result").onchange=preview;
+$("special").onchange=preview;
+$("king").onchange=preview;
+$("addBtn").onclick=add;
+$("emptyPoolsBtn").onclick=emptyPools;
+$("undoBtn").onclick=undo;
+$("newBtn").onclick=newGame;
+
+render();
+</script>
+
+
+
+
+<div id="installPwaBar" style="
+  display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;
+  background:#111827;border:2px solid #facc15;border-radius:16px;padding:12px;
+  box-shadow:0 12px 32px #0009;">
+  <div style="font-weight:900;margin-bottom:8px">Install Kubb Drinking War</div>
+  <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px">
+    Install the game as an app, or continue in the browser.
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <button id="installPwaBtn" style="
+      border:0;border-radius:12px;padding:14px;font-weight:900;
+      background:#facc15;color:#221b00">📲 INSTALL APP</button>
+    <button id="dismissInstallBtn" style="
+      border:1px solid #475569;border-radius:12px;padding:14px;font-weight:800;
+      background:#334155;color:white">NOT NOW</button>
+  </div>
+</div>
+
+<script>
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  document.getElementById("installPwaBar").style.display = "block";
+});
+
+document.getElementById("installPwaBtn").addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById("installPwaBar").style.display = "none";
+});
+
+document.getElementById("dismissInstallBtn").addEventListener("click", () => {
+  document.getElementById("installPwaBar").style.display = "none";
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  document.getElementById("installPwaBar").style.display = "none";
+});
+</script>
+
+</body>
+</html>
